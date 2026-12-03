@@ -73,9 +73,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Настройки воспроизведения
 
-  const FADE_IN = 1.5;
+  const FADE_IN = 0.35;
   const FADE_OUT = 0.5;
-  const END_FADE = 2.0;
+  const END_FADE = 0;
   const VOLUME = 1.0;
 
   let audioContext = null;
@@ -161,7 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         endingFade = false;
-        fadeTo(0, 0);
+        fadeTo(audio.currentTime > 0 ? 0 : VOLUME, 0);
 
         const resumePromise = audioContext
           ? audioContext.resume()
