@@ -1002,6 +1002,7 @@ body {
 .preview-player__link {
   position: relative;
   top: 8px;
+  left: 2px;
   padding: 8px 12px;
 }
 
