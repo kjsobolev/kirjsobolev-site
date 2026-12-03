@@ -169,6 +169,7 @@
                     mask="url(#play-cut)" />
           </svg>
 
+
           <!-- Подписи для двух состояний -->
           <span class="play__caption play__caption--presave">
             Пресейв
@@ -180,9 +181,89 @@
 
         </a>
 
+        <!-- Аудиоплеер нового релиза -->
+        <div class="preview-player" id="preview-player" hidden>
+
+          <audio
+            id="release-audio"
+            src="./assets/audio/maria-preview.MP3"
+            preload="none"
+            hidden
+          ></audio>
+
+          <button
+            class="play"
+            id="preview-toggle"
+            type="button"
+            aria-label="Слушать"
+          >
+
+            <svg class="play__svg"
+                viewBox="0 0 100 100" aria-hidden="true">
+
+              <defs>
+                <mask id="preview-cut">
+                  <rect width="100" height="100" fill="white"/>
+
+                  <!-- Иконка PLAY -->
+                  <polygon
+                    class="play__cut-play"
+                    points="41,33 41,66 65,50"
+                    fill="black"
+                  />
+
+                  <!-- Иконка PAUSE -->
+                  <g class="play__cut-pause"
+                     fill="black" opacity="0">
+                    <rect x="36" y="33" width="10" height="34"/>
+                    <rect x="54" y="33" width="10" height="34"/>
+                  </g>
+
+                </mask>
+              </defs>
+
+              <circle
+                cx="50"
+                cy="50"
+                r="50"
+                fill="rgba(255,255,255,0.92)"
+                mask="url(#preview-cut)"
+              />
+
+            </svg>
+
+          </button>
+
+          <!-- Подпись и ссылка на стриминги -->
+          <div class="preview-player__caption">
+
+            <span class="preview-player__hint">
+              Слушать
+            </span>
+
+            <a
+              class="preview-player__link"
+              href="https://band.link/kirj_kula_maria"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Найти на стриминге
+              <span aria-hidden="true">↗</span>
+            </a>
+
+          </div>
+
+          <span
+            class="preview-player__status"
+            role="status"
+          ></span>
+
+        </div>
+
       </div>
 
       <div class="artist">
+
         <div class="artist__line1">KIR J.</div>
         <div class="artist__line2">SOBOLEV</div>
       </div>
