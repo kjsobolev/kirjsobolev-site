@@ -296,44 +296,244 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!artist || !hoverCard) return;
 
-  const desktopHoverQuery =
-    window.matchMedia("(hover: hover) and (pointer: fine)");
+  const desktopHoverQuery = window.matchMedia(
+    "(min-width: 901px) and (hover: hover) and (pointer: fine)"
+  );
 
-  if (!desktopHoverQuery.matches) return;
-
-  // Привязываем карточку к окну браузера
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
 
   document.body.appendChild(hoverCard);
 
-  // Точное позиционирование под курсором
+  // Геометрия поля
+
+  const FIELD_WIDTH = 2.00;
+  const FIELD_HEIGHT = 1.05;
+
+  // Настройки визуального эффекта
+
+  const MAX_OPACITY = 0.88;
+  const MAX_SCALE = 1.10;
+
+  const OFFSET_X = -26;
+  const OFFSET_Y = -23;
+  const ROTATION = -4;
+
+  // Плавность реакции
+
+  const SMOOTHING = 85;
+
+  let currentStrength = 0;
+  let targetStrength = 0;
+
+  let animationFrame = null;
+  let lastTime = 0;
+
+  // Отображение текущего состояния
+
+  function renderStrength() {
+    const opacity = MAX_OPACITY * currentStrength;
+
+    const scale = reducedMotion.matches
+      ? 1
+      : 1 + (MAX_SCALE - 1) * currentStrength;
+
+    hoverCard.style.setProperty(
+      "--portrait-opacity",
+      opacity
+    );
+
+    artist.style.setProperty(
+      "--artist-scale",
+      scale
+    );
+
+    hoverCard.classList.toggle(
+      "is-visible",
+      currentStrength > 0
+    );
+  }
+
+  // Непрерывная плавная анимация
+
+  function animate(now) {
+    const deltaTime = Math.max(0, now - lastTime);
+    lastTime = now;
+
+    const easing =
+      1 - Math.exp(-deltaTime / SMOOTHING);
+
+    currentStrength +=
+      (targetStrength - currentStrength) * easing;
+
+    if (Math.abs(targetStrength - currentStrength) < 0.001) {
+      currentStrength = targetStrength;
+    }
+
+    renderStrength();
+
+    if (currentStrength !== targetStrength) {
+      animationFrame = requestAnimationFrame(animate);
+    } else {
+      animationFrame = null;
+    }
+  }
+
+  // Обновление целевой интенсивности
+
+  function setStrength(value) {
+    targetStrength = Math.max(0, Math.min(1, value));
+
+    if (reducedMotion.matches) {
+      if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+
+      currentStrength = targetStrength;
+      renderStrength();
+      return;
+    }
+
+    if (animationFrame === null &&
+        currentStrength !== targetStrength) {
+
+      lastTime = performance.now();
+      animationFrame = requestAnimationFrame(animate);
+
+    }
+  }
+
+  // Плавное или немедленное исчезновение
+
+  function hideCard(immediate = false) {
+    if (immediate) {
+
+      if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+
+      currentStrength = 0;
+      targetStrength = 0;
+      renderStrength();
+
+    } else {
+
+      setStrength(0);
+
+    }
+  }
+
+  // Реакция на движение курсора
 
   function moveCard(event) {
-    if (event.pointerType !== "mouse") return;
+    if (!desktopHoverQuery.matches ||
+        event.pointerType !== "mouse" ||
+        document.querySelector(".overlay.is-open")) {
+      hideCard(true);
+      return;
+    }
 
     const x = event.clientX;
     const y = event.clientY;
 
-    const offsetX = -20;
-    const offsetY = -20;
+    // Не перекрываем элементы управления
+
+    if (event.target instanceof Element &&
+        event.target.closest(".play, .preview-player, .topbar")) {
+      hideCard(true);
+      return;
+    }
+
+    // Фотография всегда следует за мышкой
 
     hoverCard.style.transform =
-      `translate3d(${x + offsetX}px, ${y + offsetY}px, 0) translate(-50%, -50%) rotate(-4deg)`;
+      `translate3d(${x + OFFSET_X}px, ${y + OFFSET_Y}px, 0) translate(-50%, -50%) rotate(${ROTATION}deg)`;
 
-    hoverCard.classList.add("is-visible");
+    // Исходные границы надписи
+
+    const rect = artist.getBoundingClientRect();
+
+    const left = rect.left;
+    const right = left + artist.offsetWidth;
+
+    const bottom = rect.bottom;
+    const top = bottom - artist.offsetHeight;
+
+    // Эллиптическое поле взаимодействия
+
+    const originX = 0;
+    const originY = window.innerHeight;
+
+    const artistWidth = artist.offsetWidth;
+
+    const radiusX = Math.max(
+      artistWidth * FIELD_WIDTH,
+      (right - originX) * 1.25
+    );
+
+    const radiusY = Math.max(
+      artistWidth * FIELD_HEIGHT,
+      (originY - top) * 1.8
+    );
+
+    const outerDistance = Math.hypot(
+      (x - originX) / radiusX,
+      (originY - y) / radiusY
+    );
+
+    // За пределами поля плавно уменьшаем эффект
+
+    if (outerDistance >= 1) {
+      setStrength(0);
+      return;
+    }
+
+    // Расстояние до имени
+
+    const dx = Math.max(left - x, 0, x - right);
+    const dy = Math.max(top - y, 0, y - bottom);
+
+    const innerDistance = Math.hypot(
+      dx / radiusX,
+      dy / radiusY
+    );
+
+    const edgeDistance = 1 - outerDistance;
+
+    const progress =
+      edgeDistance / (edgeDistance + innerDistance);
+
+    const strength =
+      progress * progress * (3 - 2 * progress);
+
+    setStrength(strength);
   }
 
-  // Появление и движение
+  // Отслеживание мышки
 
-  artist.addEventListener("pointerenter", moveCard);
-  artist.addEventListener("pointermove", moveCard);
+  document.addEventListener("pointermove", moveCard);
 
-  // Плавное исчезновение без перемещения
+  document.documentElement.addEventListener(
+    "pointerleave",
+    () => hideCard()
+  );
 
-  function hideCard() {
-    hoverCard.classList.remove("is-visible");
-  }
+  window.addEventListener(
+    "blur",
+    () => hideCard(true)
+  );
 
-  artist.addEventListener("pointerleave", hideCard);
-  window.addEventListener("blur", hideCard);
+  window.addEventListener(
+    "resize",
+    () => hideCard(true)
+  );
+
+  desktopHoverQuery.addEventListener(
+    "change",
+    () => hideCard(true)
+  );
 
 });

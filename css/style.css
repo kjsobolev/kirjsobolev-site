@@ -1030,15 +1030,15 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  width: 56px;
-  height: 56px;
+  width: 74px;
+  height: 68px;
 
   opacity: 0;
   pointer-events: none;
   z-index: 30;
   overflow: hidden;
 
-  border-radius: 14px;
+  border-radius: 17px;
 
   box-shadow:
     0 8px 20px rgba(0,0,0,0.22),
@@ -1053,7 +1053,7 @@ body {
 }
 
 .artist-hover-card.is-visible {
-  opacity: 0.88;
+  opacity: var(--portrait-opacity, 0.88);
 }
 
 .artist-hover-card__image {
@@ -1063,6 +1063,9 @@ body {
 
   object-fit: cover;
   object-position: center center;
+
+  transform: scale(1.10);
+  transform-origin: 50% 90%;
 }
 
 /* Отключаем на сенсорных устройствах */
@@ -1076,6 +1079,33 @@ body {
 /* Уважение к reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
+  .artist-hover-card {
+    transition: none;
+  }
+}
+/* ========== Artist Proximity Effect ========== */
+
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .artist,
+  .artist:hover {
+    transform: scale(var(--artist-scale, 1));
+    transition: transform 0.18s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artist {
+    transition: none;
+  }
+}
+/* ========== Artist Interaction Smoothing ========== */
+
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .artist,
+  .artist:hover {
+    transition: none;
+  }
+
   .artist-hover-card {
     transition: none;
   }
