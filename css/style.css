@@ -801,3 +801,171 @@ body {
     font-weight: 600;
   }
 }
+
+/* ========== Audio Preview Player ========== */
+
+/* Сохраняем старую кнопку до активации плеера */
+
+.hero__center[data-release-state="play"].has-audio-preview > .play {
+  display: none;
+}
+
+/* Контейнер аудиоплеера */
+
+.preview-player {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 110px;
+  height: 110px;
+  margin-top: 8px;
+}
+
+.preview-player[hidden],
+.hero__center[data-release-state="presave"] .preview-player {
+  display: none;
+}
+
+/* Убираем стандартные стили HTML-кнопки */
+
+.preview-player .play {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.preview-player .play:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.9);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+/* Плавное переключение PLAY / PAUSE */
+
+.play__cut-play,
+.play__cut-pause {
+  transition: opacity 0.3s ease;
+}
+
+.play__cut-play {
+  opacity: 1;
+}
+
+.play__cut-pause {
+  opacity: 0;
+}
+
+.preview-player.is-playing .play__cut-play {
+  opacity: 0;
+}
+
+.preview-player.is-playing .play__cut-pause {
+  opacity: 1;
+}
+
+/* Подписи под кнопкой */
+
+.preview-player__caption {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: grid;
+  text-align: center;
+  white-space: nowrap;
+
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.35);
+}
+
+/* Плавная смена подписей */
+
+.preview-player__hint,
+.preview-player__link {
+  grid-area: 1 / 1;
+
+  transition: opacity 0.4s ease,
+              visibility 0.4s ease;
+}
+
+.preview-player__hint {
+  opacity: 0.85;
+  visibility: visible;
+  cursor: pointer;
+}
+
+.preview-player__link {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* После первого запуска аудио */
+
+.preview-player.has-played .preview-player__hint {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preview-player.has-played .preview-player__link {
+  opacity: 0.85;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.preview-player.has-played .preview-player__link:hover {
+  opacity: 0.55;
+}
+
+/* Стрелка рядом со ссылкой */
+
+.preview-player__link span {
+  display: inline-block;
+  margin-left: 2px;
+  transition: transform 0.25s ease;
+}
+
+.preview-player__link:hover span {
+  transform: translate(2px, -2px);
+}
+
+/* Сообщения об ошибках воспроизведения */
+
+.preview-player__status {
+  position: absolute;
+  top: calc(100% + 30px);
+  left: 50%;
+  transform: translateX(-50%);
+
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  white-space: nowrap;
+  color: rgba(255,255,255,0.8);
+}
+
+/* Уважение к reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .play__cut-play,
+  .play__cut-pause,
+  .preview-player__hint,
+  .preview-player__link,
+  .preview-player__link span {
+    transition: none;
+  }
+}
