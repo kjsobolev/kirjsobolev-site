@@ -1018,3 +1018,65 @@ body {
 .preview-player__status {
   top: calc(100% + 54px);
 }
+
+
+/* ========== Artist Hover Portrait ========== */
+
+.artist {
+  cursor: default;
+}
+
+.artist-hover-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+
+  border-radius: 14px;
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.22),
+    0 2px 6px rgba(0,0,0,0.16);
+
+  transform-origin: center center;
+  transform: translate(-50%, -50%) rotate(-4deg);
+
+  transition: opacity 0.22s ease;
+
+  will-change: transform, opacity;
+}
+
+.artist-hover-card.is-visible {
+  opacity: 0.88;
+}
+
+.artist-hover-card__image {
+  width: 100%;
+  height: 100%;
+  display: block;
+
+  object-fit: cover;
+  object-position: center center;
+}
+
+/* Отключаем на сенсорных устройствах */
+
+@media (hover: none), (pointer: coarse) {
+  .artist-hover-card {
+    display: none !important;
+  }
+}
+
+/* Уважение к reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .artist-hover-card {
+    transition: none;
+  }
+}

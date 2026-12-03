@@ -285,3 +285,55 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+
+
+// ========== Artist Hover Portrait ==========
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const artist = document.querySelector(".artist");
+  const hoverCard = document.getElementById("artist-hover-card");
+
+  if (!artist || !hoverCard) return;
+
+  const desktopHoverQuery =
+    window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  if (!desktopHoverQuery.matches) return;
+
+  // Привязываем карточку к окну браузера
+
+  document.body.appendChild(hoverCard);
+
+  // Точное позиционирование под курсором
+
+  function moveCard(event) {
+    if (event.pointerType !== "mouse") return;
+
+    const x = event.clientX;
+    const y = event.clientY;
+
+    const offsetX = -20;
+    const offsetY = -20;
+
+    hoverCard.style.transform =
+      `translate3d(${x + offsetX}px, ${y + offsetY}px, 0) translate(-50%, -50%) rotate(-4deg)`;
+
+    hoverCard.classList.add("is-visible");
+  }
+
+  // Появление и движение
+
+  artist.addEventListener("pointerenter", moveCard);
+  artist.addEventListener("pointermove", moveCard);
+
+  // Плавное исчезновение без перемещения
+
+  function hideCard() {
+    hoverCard.classList.remove("is-visible");
+  }
+
+  artist.addEventListener("pointerleave", hideCard);
+  window.addEventListener("blur", hideCard);
+
+});
