@@ -82,6 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let gainNode = null;
   let busy = false;
   let endingFade = false;
+  let restartOnNextPlay = false;
 
   // Инициализация Web Audio API
 
@@ -156,8 +157,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         initAudio();
 
-        if (audio.ended) {
-          audio.currentTime = 0;
+        if (restartOnNextPlay || audio.ended) {
+          audio.load();
+          restartOnNextPlay = false;
         }
 
         endingFade = false;
@@ -259,10 +261,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // Окончание аудиофрагмента
 
   audio.addEventListener("ended", () => {
+    restartOnNextPlay = true;
+
     fadeTo(0, 0);
     setPlaying(false);
 
-    audio.currentTime = 0;
     endingFade = false;
   });
 
