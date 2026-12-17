@@ -1110,3 +1110,234 @@ body {
     transition: none;
   }
 }
+
+/* ========== Organic Playback Glow ========== */
+
+.preview-player {
+  isolation: isolate;
+}
+
+.preview-player::before,
+.preview-player::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  transform: translate(-50%, -50%);
+}
+
+/* Первый слой свечения */
+
+.preview-player::before {
+  width: 280px;
+  height: 260px;
+  background: radial-gradient(
+    ellipse,
+    rgba(255,255,255,0.88) 0%,
+    rgba(255,255,255,0.30) 36%,
+    transparent 70%
+  );
+}
+
+/* Второй слой свечения */
+
+.preview-player::after {
+  width: 320px;
+  height: 288px;
+  background: radial-gradient(
+    ellipse,
+    rgba(255,255,255,0.76) 0%,
+    rgba(255,255,255,0.24) 38%,
+    transparent 70%
+  );
+}
+
+/* Активное состояние */
+
+.preview-player.is-playing::before,
+.preview-player.is-playing::after {
+  opacity: 0.85;
+}
+
+/* Останавливаем дыхание самой кнопки */
+
+.preview-player.is-playing .play {
+  animation: none;
+}
+
+/* Убираем старую подсветку */
+
+.preview-player.is-playing .play__svg {
+  filter: none;
+}
+
+/* Органическое движение света */
+
+@keyframes playback-glow-flow {
+  0%, 100% {
+    transform:
+      translate(calc(-50% - 10px), calc(-50% - 5px))
+      scale(0.85, 1.05);
+  }
+
+  50% {
+    transform:
+      translate(calc(-50% + 12px), calc(-50% + 9px))
+      scale(1.25, 0.95);
+  }
+}
+
+@keyframes playback-glow-drift {
+  0%, 100% {
+    transform:
+      translate(-50%, -50%)
+      rotate(20deg)
+      translateX(10px)
+      scale(0.9);
+  }
+
+  50% {
+    transform:
+      translate(-50%, -50%)
+      rotate(150deg)
+      translateX(-10px)
+      scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview-player::before {
+    animation: playback-glow-flow 4s ease-in-out infinite;
+  }
+
+  .preview-player::after {
+    animation: playback-glow-drift 5.3s ease-in-out infinite;
+  }
+}
+
+/* Уважение к reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-player::before,
+  .preview-player::after {
+    transition: none;
+  }
+}
+
+/* ========== Immersive Playback Mode ========== */
+
+/* Вращающийся световой вихрь */
+
+.preview-player .play::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255,255,255,1) 65deg,
+    transparent 125deg,
+    transparent 195deg,
+    rgba(255,255,255,0.85) 245deg,
+    transparent 300deg
+  );
+
+  filter: blur(30px);
+
+  -webkit-mask-image: radial-gradient(
+    circle,
+    transparent 30%,
+    black 45%,
+    black 57%,
+    transparent 72%
+  );
+
+  mask-image: radial-gradient(
+    circle,
+    transparent 30%,
+    black 45%,
+    black 57%,
+    transparent 72%
+  );
+
+  pointer-events: none;
+  opacity: 0;
+
+  transform: translate(-50%, -50%);
+  transition: opacity 0.8s ease;
+}
+
+/* Кнопка поверх светового вихря */
+
+.preview-player .play__svg {
+  position: relative;
+  z-index: 1;
+}
+
+/* Активируем вихрь */
+
+.preview-player.is-playing .play::before {
+  opacity: 1;
+  animation: playback-vortex 5s linear infinite;
+}
+
+@keyframes playback-vortex {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Плавное изменение фоновой картинки */
+
+.bg__poster,
+.bg__video {
+  filter: brightness(1) saturate(1);
+  transform: translateZ(0) scale(1);
+
+  transition:
+    opacity 250ms ease,
+    filter 1.5s ease,
+    transform 2s ease;
+}
+
+/* Атмосфера во время воспроизведения */
+
+body:has(.preview-player.is-playing) .bg__poster,
+body:has(.preview-player.is-playing) .bg__video {
+  filter: brightness(0.72) saturate(0.65);
+  transform: translateZ(0) scale(1.04);
+}
+
+/* Уважение к reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-player.is-playing .play::before {
+    animation: none;
+  }
+
+  .preview-player .play::before,
+  .bg__poster,
+  .bg__video {
+    transition: none;
+  }
+
+  body:has(.preview-player.is-playing) .bg__poster,
+  body:has(.preview-player.is-playing) .bg__video {
+    transform: none;
+  }
+}
